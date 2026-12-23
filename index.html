@@ -155,13 +155,14 @@ main{padding-bottom:90px;min-height:80vh}
 .card:hover .cv{transform:translateY(-5px);box-shadow:0 18px 34px #000b}
 .card .cap{display:block;margin-top:10px;font-size:14.5px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card .by{display:block;font-size:13px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tick{position:absolute;right:7px;top:7px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#0e0f12cc;border:1.5px solid #f4eddf88;opacity:0;transition:.2s;z-index:2}
+.tick{position:absolute;right:7px;top:0;margin-top:calc(143.1% - 42px);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#0e0f12cc;border:1.5px solid #f4eddf88;opacity:0;transition:.2s;z-index:2}
 .tick svg{width:17px;height:17px;stroke-width:3}
 .card:hover .tick,.tick:focus-visible,.tick[aria-pressed=true]{opacity:1}
 .card:hover .tick{transform:translateY(-5px)}
 .tick:hover{background:var(--paper);color:var(--ink)}
 .tick[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#0c2312}
-.isdone .cv img{filter:saturate(.45) brightness(.75)}
+.isdone .cv :is(img,.ph){filter:saturate(.8) brightness(.72)}
+.isdone .cv::before{content:'';position:absolute;inset:auto 0 0;height:5px;background:var(--ok);z-index:1}
 .bar{position:absolute;left:0;right:0;bottom:0;height:5px;background:#000a;z-index:1}
 .bar i{display:block;height:100%;background:var(--red)}
 .num{display:flex;align-items:flex-start;flex:none}
@@ -252,8 +253,11 @@ select.sel{height:38px;border-radius:19px;border:1px solid var(--line);backgroun
 .sb:hover,.sb:focus-visible{z-index:6}
 .sb:hover .bi,.sb:focus-visible .bi{transform:translateZ(150px) translateY(-6px) rotateY(-68deg)}
 .sb.edge:hover .bi,.sb.edge:focus-visible .bi{transform:translateX(calc(var(--d)*-1)) translateZ(150px) translateY(-6px) rotateY(-68deg)}
-.sb .rt{position:absolute;left:50%;top:-22px;translate:-50%;color:var(--ok)}
-.sb .rt svg{width:16px;height:16px;stroke-width:3.5}
+.rt{width:20px;height:20px;border-radius:50%;background:var(--ok);color:#0c2312;display:grid;place-items:center;flex:none}
+.rt svg{width:13px;height:13px;stroke-width:3.8}
+.sb .rt{margin-top:5px}
+.fo .rt{position:absolute;right:7px;bottom:7px;width:30px;height:30px}
+.fo .rt svg{width:17px;height:17px}
 .fo{width:var(--d);height:var(--h);flex:none;margin:0 14px;transform:rotateX(3deg);transform-origin:bottom;box-shadow:0 10px 30px #000b;border-radius:2px 3px 0 0;overflow:hidden;transition:transform .3s;position:relative}
 .fo img{width:100%;height:100%;object-fit:fill;display:block}
 .fo:hover{transform:translateY(-6px) scale(1.03)}
@@ -369,7 +373,7 @@ footer{padding:26px var(--pad) 40px;color:var(--mute);font-size:13.5px;border-to
   .home .rows{margin-top:-12px}
   .rh h2{font-size:27px}
   .arr{display:none}
-  .tick{opacity:.95;width:36px;height:36px}
+  .tick{opacity:.95;width:36px;height:36px;margin-top:calc(143.1% - 43px)}
   .grid{gap:24px 14px;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
   .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .filters>*{flex:none}
@@ -1069,11 +1073,13 @@ const bySer=(x,y)=>(x.ser?.[1]??999)-(y.ser?.[1]??999)||x.t.localeCompare(y.t,'e
 const inAuthor=(x,y)=>((x.ser?.[0]||'~').localeCompare(y.ser?.[0]||'~'))||bySer(x,y);
 /* Tin Goyenda has two authors, its volumes still stand together */
 const kin=b=>b.ser?.[0]==='tg'?'rakibhasan':b.a, kinN=b=>(AUTHORS[kin(b)]||authorOf(b)).n;
-const byAuthor=(x,y)=>kinN(x).localeCompare(kinN(y))||inAuthor(x,y);
+/* a list starts with Beg–Bastard; Seba Prokashoni books (Tin Goyenda, horror, detective) come after everything else */
+const seba=b=>b.ser?.[0]==='tg'||/seba prok|সেবা প্রকা|^\s*(seba|সেবা)\s*$/i.test(b.pub||''), turn=b=>seba(b)?2:b.ser?.[0]==='beg'?0:1, late=(x,y)=>turn(x)-turn(y), mostSeba=l=>l.length>0&&l.filter(seba).length*2>l.length;
+const byAuthor=(x,y)=>late(x,y)||kinN(x).localeCompare(kinN(y))||inAuthor(x,y);
 const byWhen=(x,y)=>st(y.id).at-st(x.id).at;
 /* biggest author first inside a genre, each author's books side by side */
-function grouped(list){const n={};list.forEach(b=>n[kin(b)]=(n[kin(b)]||0)+1);
-  return [...list].sort((x,y)=>n[kin(y)]-n[kin(x)]||kinN(x).localeCompare(kinN(y))||inAuthor(x,y))}
+function grouped(list){const n={},k=b=>kin(b)+seba(b);list.forEach(b=>n[k(b)]=(n[k(b)]||0)+1);
+  return [...list].sort((x,y)=>late(x,y)||n[k(y)]-n[k(x)]||kinN(x).localeCompare(kinN(y))||inAuthor(x,y))}
 const PAL=['#7a2e2a','#27505c','#4b3f72','#35563f','#7b5a26','#3b4258'];
 const hash=s=>[...String(s)].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
 function ink(hex){const c=[1,3,5].map(i=>parseInt(hex.substr(i,2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]>.22?'#16120c':'#fffaf0'}
@@ -1086,6 +1092,7 @@ const who=b=>authorOf(b).n+(b.co?', '+b.co:'')+(b.ro?` (${b.ro.toLowerCase()})`:
 const serTxt=b=>b.ser?SERIES[b.ser[0]].n+(b.ser[1]?`, ${SERIES[b.ser[0]].v?'volume':'book'} ${b.ser[2]||b.ser[1]}`:' series'):'';
 const noSum=b=>b.st?(b.st.some(t=>t[1])?'Rokomari has no summary for the whole book. The stories are described below.':'Rokomari has no summary for this one. Its stories are listed below.'):b.own?'No summary yet.':'No summary on Rokomari yet.';
 const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+const tally=l=>{const d=l.filter(isDone).length;return plural(l.length,'book')+(d?`, ${d} finished`:'')};
 
 /* ---------- actions ---------- */
 let toastT;
@@ -1103,7 +1110,7 @@ function change(fn,msg){ // every edit can be undone
 function put(id,o){S.st[id]={...st(id),...o}}
 function setStatus(id,s){const b=BY[id];if(!b||st(id).s===s)return;
   change(()=>{put(id,{s,at:Date.now()}); if(s==='d') S.list=S.list.filter(x=>x!==id)},
-    s==='d'?`${b.t} moved to Finished`:s==='r'?`${b.t} is in Reading now`:`${b.t} is back on the shelf`)}
+    s==='d'?`${b.t} is marked as finished`:s==='r'?`${b.t} is in Reading now`:`${b.t} is marked as to read`)}
 function flipList(id){const has=S.list.includes(id);change(()=>{S.list=has?S.list.filter(x=>x!==id):[id,...S.list]},has?'Removed from My list':'Added to My list')}
 function refresh(){rebuild();render(true);const d=$('#book');if(d.open){const b=BY[d.dataset.id];b?info(b):closeBook()}}
 
@@ -1115,7 +1122,7 @@ function textW(s){let w=TW.get(s); if(w==null){tctx.font="600 100px 'Anek Bangla
 function halfW(t){const w=t.split(' '); let m=textW(t); for(let i=1;i<w.length;i++) m=Math.min(m,Math.max(textW(w.slice(0,i).join(' ')),textW(w.slice(i).join(' ')))); return m}
 function card(b,extra=''){const s=st(b.id),d=s.s==='d';
   return `<div class="card${d?' isdone':''}" data-card="${b.id}"><button class="cv" data-open="${b.id}" aria-label="${E(b.t)} by ${E(authorOf(b).n)}${d?', finished':''}">${pic(b,1)}${s.s==='r'&&b.p?`<span class="bar"><i style="width:${Math.min(100,s.pg/b.p*100)}%"></i></span>`:''}</button>
-  <button class="tick" data-done="${b.id}" aria-pressed="${d}" aria-label="${d?'Finished. Move back to the shelf':'Mark as finished'}" title="${d?'Finished':'Mark as finished'}">${I('check')}</button>
+  <button class="tick" data-done="${b.id}" aria-pressed="${d}" aria-label="${d?'Finished. Mark as not finished':'Mark as finished'}" title="${d?'Finished':'Mark as finished'}">${I('check')}</button>
   <span class="cap">${E(b.t)}</span><span class="by">${E(extra||who(b))}</span></div>`}
 function row(key,title,items,o={}){ if(!items.length) return '';
   return `<section class="row" data-row="${key}"><div class="rh"><h2>${E(title)}</h2>${o.sub?`<span>${E(o.sub)}</span>`:''}${o.go?`<button data-go="${o.go}">See all</button>`:''}</div>
@@ -1143,19 +1150,21 @@ function heroHTML(){const L=heroes(); if(!L.length) return `<div style="height:c
 function heroTick(){clearInterval(heroT); if(calm.matches) return;
   heroT=setInterval(()=>{const h=$('.hero'); if(!h||heroHold||document.hidden||$('dialog[open]')||scrollY>300||h.contains(document.activeElement)) return; heroI++; h.outerHTML=heroHTML()},9000)}
 function homeNormal(){
-  const live=ALL.filter(b=>!isDone(b)), done=ALL.filter(isDone).sort(byWhen), C=l=>l.map(b=>card(b));
+  /* finished books keep their place in every row, the green tick shows them; Finished lists them again */
+  const done=ALL.filter(isDone).sort(byWhen), C=l=>l.map(b=>card(b));
   let h=heroHTML()+'<div class="rows">';
   h+=row('reading','Reading now',ALL.filter(b=>st(b.id).s==='r').sort(byWhen).map(b=>card(b,b.p&&st(b.id).pg?`Page ${st(b.id).pg} of ${b.p}`:'')));
   h+=row('list','My list',C(S.list.map(i=>BY[i]).filter(Boolean)),{go:'list'});
-  const mine=live.filter(b=>b.mine); h+=row('mine','Your picks',C(mine),{sub:plural(mine.length,'book')+' still to finish',go:'books?src=mine'});
-  const order=(k,w)=>ALL.filter(b=>b.ser?.[0]===k).sort(bySer).map(b=>`<div class="ser"><span class="no">${w} ${b.ser[2]||b.ser[1]}</span>${card(b)}</div>`);
-  h+=row('beg','Beg–Bastard, in order',order('beg','Book'),{sub:'Mohammad Nazim Uddin’s series',go:'books?ser=beg'});
-  const top=ALL.filter(b=>b.r).sort((x,y)=>y.r[1]-x.r[1]).slice(0,10);
-  h+=row('top','Top 10 by readers',top.map((b,i)=>`<div class="num"><b aria-hidden="true">${i+1}</b>${card(b,`${b.r[1]} ratings, ${b.r[0]} of 5`)}</div>`),{sub:'Most rated on Rokomari'});
-  const tg=order('tg','Volume'), some=l=>C(l.slice(0,36)); h+=row('tg','Tin Goyenda, volume by volume',tg,{sub:`${plural(tg.length,'book')}. Open one to see its stories`,go:'books?ser=tg'});
-  for(const g in GENRES){const l=grouped(live.filter(b=>b.g[0]===g&&b.ser?.[0]!=='tg')); h+=row('g-'+g,GENRES[g].n,some(l),{sub:plural(l.length,'book')+(g==='teen'?' besides Tin Goyenda':g==='stories'?'. Open one to see its story list':''),go:'books?g='+g});
-    if(g==='detective'){const c=live.filter(b=>['fel','kak','eke','col','jay'].includes(b.ser?.[0])||['50985','42908','512727'].includes(b.id)).sort((x,y)=>(x.ser?1:0)-(y.ser?1:0)||inAuthor(x,y)); h+=row('sets','The great collections',C(c),{sub:'Byomkesh, Feluda, Shonku, Kakababu, Ekenbabu, Colonel and more'})}}
-  const tr=grouped(live.filter(b=>b.tr)); h+=row('tr','Translated into Bangla',some(tr),{sub:plural(tr.length,'book'),go:'books?src=tr'});
+  const mine=ALL.filter(b=>b.mine).sort(late); h+=row('mine','Your picks',C(mine),{sub:tally(mine),go:'books?src=mine'});
+  const inSer=k=>ALL.filter(b=>b.ser?.[0]===k).sort(bySer), order=(l,w)=>l.map(b=>`<div class="ser"><span class="no">${w} ${b.ser[2]||b.ser[1]}</span>${card(b)}</div>`);
+  h+=row('beg','Beg–Bastard, in order',order(inSer('beg'),'Book'),{sub:'Mohammad Nazim Uddin’s series',go:'books?ser=beg'});
+  const top=ALL.filter(b=>b.r&&!seba(b)).sort((x,y)=>y.r[1]-x.r[1]).slice(0,10);
+  h+=row('top','Top 10 by readers',top.map((b,i)=>`<div class="num"><b aria-hidden="true">${i+1}</b>${card(b,`${b.r[1]} ratings, ${b.r[0]} of 5`)}</div>`),{sub:'Most rated on Rokomari, Seba books not counted'});
+  for(const g in GENRES){const l=grouped(ALL.filter(b=>b.g[0]===g&&b.ser?.[0]!=='tg')); h+=row('g-'+g,GENRES[g].n,C(l),{sub:tally(l)+(g==='teen'?' besides Tin Goyenda':g==='stories'?'. Open one to see its story list':''),go:'books?g='+g});
+    if(g==='detective'){const c=ALL.filter(b=>['fel','kak','eke','col','jay'].includes(b.ser?.[0])||['50985','42908','512727'].includes(b.id)).sort((x,y)=>late(x,y)||(x.ser?1:0)-(y.ser?1:0)||inAuthor(x,y)); h+=row('sets','The great collections',C(c),{sub:'Byomkesh, Feluda, Shonku, Kakababu, Ekenbabu, Colonel and more'})}}
+  const tr=grouped(ALL.filter(b=>b.tr)); h+=row('tr','Translated into Bangla',C(tr),{sub:tally(tr),go:'books?src=tr'});
+  const tg=inSer('tg'); h+=row('tg','Tin Goyenda, volume by volume',order(tg,'Volume'),{sub:`${tally(tg)}. Open one to see its stories`,go:'books?ser=tg'});
+  const se=grouped(ALL.filter(b=>seba(b)&&b.ser?.[0]!=='tg')); h+=row('seba','More from Seba Prokashoni',C(se),{sub:tally(se),go:'books?src=seba'});
   h+=row('done','Finished',C(done),{sub:plural(done.length,'book'),go:'done'});
   return h+'</div>';
 }
@@ -1163,10 +1172,11 @@ function homeNormal(){
 /* ---------- bookshelf view ---------- */
 function shelf(bays){
   const small=innerWidth<=860, H=small?196:250, avail=Math.min(document.documentElement.clientWidth,4000)-(small?16+12+12:2*Math.min(60,Math.max(16,innerWidth*.04))+28+20)-2;
-  const spec=b=>{const set=b.ser&&SERIES[b.ser[0]].v,H1=Math.round(H*(1+(hash(set?b.ser[0]:b.id)%13-6)/100)),p=b.p||(set?290:210+hash(b.id)%170),tw=textW(bt(b)),room=H1-(small?48:56);
+  const spec=b=>{const set=b.ser&&SERIES[b.ser[0]].v,H1=Math.round(H*(1+(hash(set?b.ser[0]:b.id)%13-6)/100)),p=b.p||(set?290:210+hash(b.id)%170),tw=textW(bt(b)),room=H1-(small?51:56)-(isDone(b)?26:0);
     let w=Math.round(Math.max(small?25:31,Math.min(small?46:60,p*(small?.085:.108)))),fs=Math.min(w*.62,room/tw,small?21:27),two=false;
     if(fs<(small?12.5:15.5)){two=true; w=Math.max(w,small?35:42); fs=Math.min(w*.36,room/(halfW(bt(b))*1.04),small?15:19)}
     return {b,h:H1,w,d:Math.round(H1/1.431),fs,two}};
+  const ok=`<i class="rt">${I('check')}</i>`;
   const bay=({name,sub,lit,list})=>{
     const boards=[]; let cur=[],x=0;
     for(const b of list){const k=spec(b); k.gs=cur.length&&cur.at(-1).b.a!==b.a; const need=k.w+(k.gs?9:0);
@@ -1179,18 +1189,19 @@ function shelf(bays){
       const s=cur.map(k=>{const {b}=k,g=k.gs?9:0,w=k.face?k.d+28:k.w,c=tone(b),d=isDone(b); pos+=g;
         const at=pos; pos+=w; const n=authorOf(b).n; if(!run||run.n!==n){end();run={n,w:w+g}}else run.w+=w+g;
         const lab=`${E(b.t)} by ${E(n)}${d?', finished':''}`;
-        if(k.face) return `<button class="fo" style="--d:${k.d}px;--h:${k.h}px${g?';margin-left:23px':''}" data-open="${b.id}" aria-label="${lab}" title="${E(b.t)}">${pic(b,1)}</button>`;
-        return `<button class="sb${k.gs?' gs':''}${at+k.d*1.3>avail?' edge':''}" style="--w:${k.w}px;--h:${k.h}px;--d:${k.d}px;--fs:${k.fs.toFixed(1)}px;${vars(b)}" data-open="${b.id}" aria-label="${lab}"><span class="bi"><span class="s${k.two?' two':''}" lang="bn"><span>${E(bt(b))}</span><em></em><small>${b.ser?.[1]?bnum(b.ser[2]||b.ser[1]):''}</small></span><span class="c">${pic(b,1)}</span></span>${d?`<span class="rt">${I('check')}</span>`:''}</button>`}).join('');
+        if(k.face) return `<button class="fo" style="--d:${k.d}px;--h:${k.h}px${g?';margin-left:23px':''}" data-open="${b.id}" aria-label="${lab}" title="${E(b.t)}">${pic(b,1)}${d?ok:''}</button>`;
+        return `<button class="sb${k.gs?' gs':''}${at+k.d*1.3>avail?' edge':''}" style="--w:${k.w}px;--h:${k.h}px;--d:${k.d}px;--fs:${k.fs.toFixed(1)}px;${vars(b)}" data-open="${b.id}" aria-label="${lab}"><span class="bi"><span class="s${k.two?' two':''}" lang="bn"><span>${E(bt(b))}</span><em></em><small>${b.ser?.[1]?bnum(b.ser[2]||b.ser[1]):''}</small>${d?ok:''}</span><span class="c">${pic(b,1)}</span></span></button>`}).join('');
       end(); return `<div class="board">${s}</div><div class="lip">${lip}</div>`}).join('');
     return `<section class="bay" style="--lit:${lit}"><div class="bh"><h2>${E(name)}</h2><span>${E(sub)}</span></div>${html}</section>`};
   return `<div class="case">${bays.filter(b=>b.list.length).map(bay).join('')}</div>`;
 }
-function bays(list){const live=list.filter(b=>!isDone(b)),done=list.filter(isDone).sort(byWhen);
-  return [...Object.entries(GENRES).map(([g,G])=>{const l=grouped(live.filter(b=>b.g[0]===g));return {name:G.n,lit:G.c,sub:plural(l.length,'book'),list:l}}),{name:'Finished',lit:'#86cf93',sub:plural(done.length,'book'),list:done}]}
+/* the bay that is mostly Seba books stands last; the home shelf repeats finished books in a bay of their own */
+function bays(list,home){const done=home?list.filter(isDone).sort(byWhen):[];
+  return [...Object.entries(GENRES).map(([g,G])=>{const l=grouped(list.filter(b=>b.g[0]===g));return {name:G.n,lit:G.c,sub:tally(l),list:l}}).sort((x,y)=>mostSeba(x.list)-mostSeba(y.list)),{name:'Finished',lit:'#86cf93',sub:plural(done.length,'book'),list:done}]}
 
 /* ---------- pages ---------- */
 const F0={g:'',a:'',s:'',src:'',ser:'',sort:'author'};
-const SRC={mine:['Your picks',b=>b.mine],extra:['Rest of the shelf',b=>!b.mine],tr:['Translated into Bangla',b=>b.tr],st:['With a story list',b=>b.st]}; let F={...F0};
+const SRC={mine:['Your picks',b=>b.mine],extra:['Rest of the shelf',b=>!b.mine],tr:['Translated into Bangla',b=>b.tr],seba:['Seba Prokashoni',seba],st:['With a story list',b=>b.st]}; let F={...F0};
 function show(list,one){ if(!list.length) return ''; return S.view==='shelf'?shelf(one?[one]:bays(list)):`<div class="grid">${list.map(b=>card(b)).join('')}</div>`}
 const head=(t,p='')=>`<div class="ph1"><h1>${E(t)}</h1>${p?`<p>${p}</p>`:''}</div>`;
 const none=(t,p,btn='')=>`<div class="empty"><b>${E(t)}</b>${E(p)}${btn?`<br>${btn}`:''}</div>`;
@@ -1213,14 +1224,14 @@ function pageBooks(){
   +(show(l,one)||none('Nothing matches','Try a different genre, author or status.','<button class="btn" data-clear>Clear filters</button>'));
 }
 function pageAuthors(){const m={};ALL.forEach(b=>(m[b.a]??=[]).push(b));
-  const L=Object.entries(m).sort((x,y)=>y[1].length-x[1].length||authorOf(x[1][0]).n.localeCompare(authorOf(y[1][0]).n));
-  return head('Authors',`${plural(L.length,'author')}, most books first`)+`<div class="auths">${L.map(([k,l])=>{const A=authorOf(l[0]),t=(l.some(cover)?l.filter(cover):l.slice(0,1)).sort((x,y)=>(y.r?.[1]||0)-(x.r?.[1]||0)).slice(0,3).reverse(),d=l.filter(isDone).length;
+  const L=Object.entries(m).sort((x,y)=>mostSeba(x[1])-mostSeba(y[1])||y[1].length-x[1].length||authorOf(x[1][0]).n.localeCompare(authorOf(y[1][0]).n));
+  return head('Authors',`${plural(L.length,'author')}, most books first, Seba Prokashoni writers at the end`)+`<div class="auths">${L.map(([k,l])=>{const A=authorOf(l[0]),t=(l.some(cover)?l.filter(cover):l.slice(0,1)).sort((x,y)=>(y.r?.[1]||0)-(x.r?.[1]||0)).slice(0,3).reverse(),d=l.filter(isDone).length;
    return `<button class="auth" data-go="author/${encodeURIComponent(k)}"><span class="fan">${t.map(b=>pic(b,1)).join('')}</span><b>${E(A.n)}</b><small lang="bn">${E(A.b)}</small><small>${plural(l.length,'book')}${d?`, ${d} finished`:''}</small></button>`}).join('')}</div>`}
 function pageAuthor(k){const l=ALL.filter(b=>b.a===k).sort(byAuthor); if(!l.length) return head('Author')+none('No books here','This author has no books on the shelf.');
   const A=authorOf(l[0]); return head(A.n,`${E(A.b)}${A.b?', ':''}${plural(l.length,'book')} on your shelf`)+show(l)}
 function pageList(){const l=S.list.map(i=>BY[i]).filter(Boolean);
   return head('My list',l.length?plural(l.length,'book')+' lined up':'')+(show(l,{name:'Up next',lit:'#e5a93c',sub:plural(l.length,'book'),list:l})||none('Your list is empty','Open any book and choose “My list” to line it up for later.','<button class="btn" data-go="books">Browse all books</button>'))}
-function pageDone(){const l=ALL.filter(isDone).sort(byWhen); if(!l.length) return head('Finished')+none('No finished books yet','Tick a book and it leaves its shelf and lands here.','<button class="btn" data-go="books">Browse all books</button>');
+function pageDone(){const l=ALL.filter(isDone).sort(byWhen); if(!l.length) return head('Finished')+none('No finished books yet','Tick a book and it shows up here. It also keeps its place on the home page, with a green tick.','<button class="btn" data-go="books">Browse all books</button>');
   const pg=l.reduce((n,b)=>n+(b.p||0),0),r=l.map(b=>st(b.id).stars).filter(Boolean);
   return head('Finished')+`<div class="stats"><div><b>${l.length}</b>of ${ALL.length} books</div><div><b>${pg.toLocaleString('en')}</b>pages read, where the page count is known</div>${r.length?`<div><b>${(r.reduce((a,b)=>a+b)/r.length).toFixed(1)}</b>your average rating</div>`:''}</div>`+show(l,{name:'Finished',lit:'#86cf93',sub:'Latest first',list:l})}
 function guess(q,r){ // a "did you mean" name when nothing matches exactly
@@ -1241,7 +1252,7 @@ function render(keep){
   const ae=document.activeElement,fs=ae&&m.contains(ae)?['done','open','list','read','g','f'].filter(k=>ae.dataset[k]!=null).map(k=>`[data-${k}="${CSS.escape(ae.dataset[k])}"]`)[0]:'', fr=ae?.closest?.('.row')?.dataset.row;
   const home=r.p==='home'&&S.view==='normal', P={books:pageBooks,authors:pageAuthors,author:()=>pageAuthor(r.arg),list:pageList,done:pageDone,search:()=>pageSearch(r.arg)};
   m.className=home?'home':'pagepad';
-  m.innerHTML=home?homeNormal():P[r.p]?P[r.p]():head('Your bookshelf',`${plural(ALL.length,'book')}. ${canHover.matches?'Point at a spine to pull the book out, click to open it.':'Tap a book to open it.'}`)+shelf(bays(ALL));
+  m.innerHTML=home?homeNormal():P[r.p]?P[r.p]():head('Your bookshelf',`${plural(ALL.length,'book')}. ${canHover.matches?'Point at a spine to pull the book out, click to open it.':'Tap a book to open it.'}`)+shelf(bays(ALL,true));
   if(keep){$$('.row',m).forEach(e=>{const t=$('.track',e);t.style.scrollBehavior='auto';t.scrollLeft=tr[e.dataset.row]||0;t.style.scrollBehavior=''});
     if(fs) ($(`${fr?`.row[data-row="${fr}"] `:''}${fs}`,m)||$(fs,m))?.focus({preventScroll:true}); scrollTo({top:y,behavior:'instant'})}
   else scrollTo({top:0,behavior:'instant'});
